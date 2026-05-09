@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SundaSmart V6 - Bogor Istimewa Final</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1b5e20; --secondary: #4caf50; --accent: #ffa000; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --wa-me: #dcf8c6; --wa-aki: #ffffff; }
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: #000; 
+            margin: 0; 
+            color: var(--text); 
+            overflow-x: hidden;
+            /* HIASAN PINGGIR BATIK BOGOR */
+            border-left: 12px solid var(--primary);
+            border-right: 12px solid var(--primary);
+        }
+
+        .phone-container { width: 100%; max-width: 450px; min-height: 100vh; background: var(--bg); position: relative; margin: auto; display: flex; flex-direction: column; }
+        
+        /* AUTH SCREEN */
+        #authScreen { position: fixed; inset: 0; background: var(--bg); z-index: 1000; display: flex; flex-direction: column; justify-content: center; padding: 40px; text-align: center; }
+        
+        .page { display: none; padding: 20px; padding-bottom: 100px; animation: fadeIn 0.3s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        header { background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 25px 20px; border-radius: 0 0 25px 25px; text-align: center; border-bottom: 4px solid var(--accent); }
+        .card { background: var(--card); border-radius: 15px; padding: 15px; margin-bottom: 15px; border-left: 5px solid var(--secondary); position: relative; }
+        .card::after { content: "🍃"; position: absolute; top: 5px; right: 10px; opacity: 0.3; }
+
+        /* CHAT WA STYLE */
+        .chat-container { background: #e5ddd5; border-radius: 15px; height: 280px; display: flex; flex-direction: column; padding: 10px; overflow-y: auto; border: 1px solid #ccc; }
+        .msg { max-width: 85%; padding: 8px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; color: #000; line-height: 1.4; }
+        .msg-aki { align-self: flex-start; background: var(--wa-aki); border-top-left-radius: 0; box-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
+        .msg-me { align-self: flex-end; background: var(--wa-me); border-top-right-radius: 0; box-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
+
+        /* KUIS */
+        .quiz-box { background: rgba(0,0,0,0.4); padding: 15px; border-radius: 10px; border: 1px solid var(--accent); text-align: center; }
+        .quiz-opt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+        nav { position: fixed; bottom: 0; width: 100%; max-width: 450px; height: 75px; background: #1e293b; display: flex; justify-content: space-around; align-items: center; border-top: 1px solid #334155; z-index: 100; }
+        .nav-item { font-size: 10px; color: #94a3b8; text-align: center; cursor: pointer; flex: 1; transition: 0.3s; }
+        .nav-item.active { color: var(--secondary); font-weight: bold; transform: translateY(-5px); }
+        
+        input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: white; margin-bottom: 10px; box-sizing: border-box; }
+        button { background: var(--accent); color: white; border: none; padding: 12px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #cc8100; }
+        button:active { transform: translateY(2px); box-shadow: 0 2px 0 #cc8100; }
+
+        .character-bubble { position: fixed; bottom: 85px; right: 20px; width: 55px; height: 55px; background: #fff; border-radius: 50%; border: 3px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 28px; z-index: 99; animation: bounce 2s infinite; cursor: pointer; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    </style>
+</head>
+<body>
+
+<audio id="bgMusic" loop>
+    <source src="bogoristimewa.mp3" type="audio/mpeg">
+</audio>
+
+<div class="phone-container">
+    <div class="character-bubble" onclick="alert('Aki: Semangat diajar Basa Sundana kasep/geulis!')">👴</div>
+
+    <div id="authScreen">
+        <div style="font-size: 60px;">🌿</div>
+        <h1 style="color: var(--secondary); margin: 5px 0;">SundaSmart</h1>
+        <p style="color: #94a3b8; margin-bottom: 25px;">Bogor Istimewa, Budaya Terjaga</p>
+        <input type="text" id="nameInput" placeholder="Saha nami salira?">
+        <button onclick="login()">DAFTAR & MAIN</button>
+    </div>
+
+    <div id="p-beranda" class="page">
+        <header>
+            <h2 id="helloUser" style="margin:0;">Sampurasun!</h2>
+            <p style="font-size: 13px; margin:5px 0 0 0;">⭐ <span id="userPoints">150</span> Poin Kujang</p>
+        </header>
+
+        <div class="card" style="margin-top:20px;">
+            <h3 style="margin:0 0 10px 0; font-size:16px;">🎮 Tantangan Kuis</h3>
+            <div class="quiz-box">
+                <p id="qText" style="margin:0; font-size:14px; font-weight:bold;">Memuat soal...</p>
+                <div id="qOptions" class="quiz-opt"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin:0 0 10px 0; font-size:16px;">📷 Smart Scan AI</h3>
+            <button onclick="alert('Membuka Kamera AI...')">SCAN BENDA</button>
+        </div>
+    </div>
+
+    <div id="p-pusaka" class="page">
+        <h2 style="color:var(--secondary)">📚 Pusaka Sunda</h2>
+        
+        <div class="card">
+            <h3>📖 Dongeng: Si Kabayan Ngala Lauk</h3>
+            <p style="font-size: 12px; line-height: 1.5;">Si Kabayan diajak ngala lauk ku mitohana. Pas keur di balong, Si Kabayan kalah sare tibra. Ari mitohana mah cape ngala lauk...</p>
+            <button style="font-size: 11px; padding: 5px;" onclick="alert('Baca versi lengkapnya di perpustakaan!')">Baca Dongeng</button>
+        </div>
+
+        <div class="card">
+            <h3>💡 Paribasa Sunda</h3>
+            <p style="font-style: italic; font-size: 13px;">"Hambur bacot murah congcot."</p>
+            <p style="font-size: 11px; color: #94a3b8;">Artinya: Orang yang suka memarahi tapi juga suka memberi makan/baik hati.</p>
+            <hr style="border:0; border-top:1px solid #333; margin:10px 0;">
+            <p style="font-style: italic; font-size: 13px;">"Ka cai jadi saleuwi, ka darat jadi salogak."</p>
+            <p style="font-size: 11px; color: #94a3b8;">Artinya: Kompak, rukun, dan bergotong royong.</p>
+        </div>
+    </div>
+
+    <div id="p-aki" class="page">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <div style="width:40px; height:40px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px;">👴</div>
+            <div><b style="font-size:14px;">Aki AI</b><br><small style="color:var(--secondary);">Online</small></div>
+        </div>
+        <div class="chat-container" id="chatDisplay">
+            <div class="msg msg-aki">Wilujeng sumping! Bade naros naon soal Bogor atanapi budaya Sunda?</div>
+        </div>
+        <div style="display:flex; gap:5px; margin-top:10px;">
+            <input type="text" id="chatInput" placeholder="Ketik pesan..." style="background:white; color:black; flex:1; margin:0;">
+            <button onclick="tanyaAki()" style="width:auto; padding:0 15px; box-shadow:none;">➤</button>
+        </div>
+    </div>
+
+    <div id="p-jawara" class="page">
+        <h2 style="color:var(--secondary)">🏆 Jawara Bogor</h2>
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #333;">
+                <span>🥇 Asep Surasep</span> <b>2500</b>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:10px 0; color:var(--accent);">
+                <span>👤 <span id="rankName">Kamu</span></span> <b id="rankPoint">150</b>
+            </div>
+        </div>
+    </div>
+
+    <nav>
+        <div class="nav-item active" onclick="bukaPage('p-beranda', this)">🏠<br>Home</div>
+        <div class="nav-item" onclick="bukaPage('p-pusaka', this)">📚<br>Pusaka</div>
+        <div class="nav-item" onclick="bukaPage('p-aki', this)">💬<br>Aki AI</div>
+        <div class="nav-item" onclick="bukaPage('p-jawara', this)">🏆<br>Rank</div>
+    </nav>
+</div>
+
+<script>
+    const bankSoal = [
+        {q: "Bahasa Sunda 'Makan'?", a: ["Tuang", "Sare"], c: "Tuang"},
+        {q: "Apa arti 'Hatur Nuhun'?", a: ["Terima Kasih", "Maaf"], c: "Terima Kasih"},
+        {q: "Senjata asli Bogor?", a: ["Kujang", "Keris"], c: "Kujang"}
+    ];
+
+    function login() {
+        let n = document.getElementById('nameInput').value;
+        if(n) {
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('p-beranda').classList.add('active');
+            document.getElementById('helloUser').innerText = "Sampurasun, " + n + "!";
+            document.getElementById('rankName').innerText = n;
+            
+            // MUSIK BOGOR ISTIMEWA MULAI
+            let audio = document.getElementById('bgMusic');
+            audio.volume = 0.5;
+            audio.play().catch(() => alert("Klik layar sekali lagi buat nyalain lagu!"));
+            loadQuiz();
+        } else { alert("Isi nami heula!"); }
+    }
+
+    function loadQuiz() {
+        let s = bankSoal[Math.floor(Math.random() * bankSoal.length)];
+        document.getElementById('qText').innerText = s.q;
+        let opt = document.getElementById('qOptions');
+        opt.innerHTML = "";
+        s.a.forEach(v => {
+            let b = document.createElement('button');
+            b.innerText = v; b.style.fontSize = "12px";
+            b.onclick = () => {
+                if(v === s.c) alert("Bener! Poin nambah!");
+                else alert("Salah euy, coba deui!");
+                loadQuiz();
+            };
+            opt.appendChild(b);
+        });
+    }
+
+    function tanyaAki() {
+        let q = document.getElementById('chatInput').value;
+        if(!q) return;
+        let d = document.getElementById('chatDisplay');
+        d.innerHTML += `<div class="msg msg-me">${q}</div>`;
+        setTimeout(() => {
+            let r = "Aki kirang ngartos, coba tanya soal sajarah Bogor.";
+            if(q.toLowerCase().includes("bogor")) r = "Bogor mah kota istimewa ti jaman baheula!";
+            if(q.toLowerCase().includes("sampurasun")) r = "Rampes! Damang kasep/geulis?";
+            d.innerHTML += `<div class="msg msg-aki">${r}</div>`;
+            d.scrollTop = d.scrollHeight;
+        }, 800);
+        document.getElementById('chatInput').value = "";
+    }
+
+    function bukaPage(pId, el) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pId).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        el.classList.add('active');
+    }
+</script>
+</body>
+</html>
+
