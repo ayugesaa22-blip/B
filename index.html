@@ -1,12 +1,99 @@
-<!DOCTYPE html><html lang="id">
+<!DOCTYPE html>
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Edu-Trans AR</title>
-  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
-  <style>
-    body{font-family:Arial,sans-serif;margin:0;background:#f5f9ff;color:#0D47A1}
-    header{background:#0D47A1;color:#fff;padding:20px;text-align:center}
-    .container{padding:20px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
-    .card{background:#fff;border-radius:18px;padding:16px;box
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <title>Edu-Trans AR Web</title>
+    <!-- Library A-Frame untuk Render 3D -->
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <!-- Library AR.js untuk Marker Tracking -->
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    
+    <style>
+        .ui-overlay {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            text-align: center;
+            width: 90%;
+        }
+        .info-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 15px;
+            display: none; /* Muncul saat marker terdeteksi */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-family: sans-serif;
+        }
+        .btn-quiz {
+            background: #FF9800;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body style="margin: 0; overflow: hidden;">
+
+    <!-- UI Overlay -->
+    <div class="ui-overlay">
+        <div id="info-bus" class="info-card">
+            <h2 style="margin:0">Bus Sekolah</h2>
+            <p>Transportasi darat berkapasitas besar. Kecepatan: 80km/jam.</p>
+            <button class="btn-quiz" onclick="alert('Kuis: Apa warna bus sekolah di AS? \nJawab: Kuning!')">Mulai Kuis</button>
+        </div>
+    </div>
+
+    <!-- AR Scene -->
+    <a-scene 
+        embedded 
+        arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
+        renderer="logarithmicDepthBuffer: true;">
+
+        <!-- Preload Assets (Ganti URL dengan file .glb milikmu) -->
+        <a-assets>
+            <a-asset-item id="bus-model" src="https://raw.githack.com/KhronosGroup/glTF-Sample-Models/master/2.0/Duck/glTF-Binary/Duck.glb"></a-asset-item>
+        </a-assets>
+
+        <!-- 1. Marker HIRO (Standard AR.js) untuk BUS -->
+        <a-marker preset="hiro" id="marker-bus">
+            <!-- Model 3D -->
+            <a-entity 
+                gltf-model="#bus-model" 
+                scale="0.5 0.5 0.5" 
+                position="0 0 0"
+                animation="property: rotation; to: 0 360 0; loop: true; dur: 10000">
+            </a-entity>
+            <a-text value="BUS SEKOLAH" position="-0.5 1 0" color="yellow" align="center"></a-text>
+        </a-marker>
+
+        <!-- 2. Marker KANJI untuk KERETA -->
+        <a-marker preset="kanji" id="marker-kereta">
+            <a-box position='0 0.5 0' material='color: red;'></a-box>
+            <a-text value="KERETA API" position="0 1.5 0" align="center"></a-text>
+        </a-marker>
+
+        <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+        // Logika Deteksi Marker untuk Memunculkan UI
+        const markerBus = document.querySelector('#marker-bus');
+        const infoBus = document.querySelector('#info-bus');
+
+        markerBus.addEventListener('markerFound', () => {
+            infoBus.style.display = 'block';
+        });
+
+        markerBus.addEventListener('markerLost', () => {
+            infoBus.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
